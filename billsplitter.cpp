@@ -1,45 +1,34 @@
 #include<iostream>
-#include<unordered_map>
 #include<string>
 #include<vector>
-#include<stdlib.h>
+#include "bill.h"
 using namespace std;
-class Bill{
-    public:
-     unordered_map<string, double>payment;
-    // One payer covers the whole bill, split equally between all payees.
-    void calculate(const string &payer, const vector<string> &payees, double amount){
-        payment[payer]-=amount;
-        for(const string &payee : payees){
-            payment[payee]+=amount/payees.size();
+
+void display(const Bill &b){
+    cout<<" Everyone needs to pay the amount as following:"<<endl;
+    for(const string &name : b.names){
+        double balance= b.balanceOf(name);
+        if(balance>0){
+            cout<<name<<" =  need to collect rupees: "<<balance<<endl;
+        }
+        else if(balance<0){
+            cout<<name<<"  =  need to pay rupees: "<<-balance<<endl;
+        }
+        else{
+            cout<<name<<" = no balance"<<endl;
         }
     }
-    // Everyone pays an equal share, but the payer also pays the payee's share.
-    void coverOneFriend(const string &payer, const string &payee, const vector<string> &others, double amount){
-        double splitAmount= amount/(others.size()+2);
-        payment[payer]-=2*splitAmount;
-        payment[payee]+=0;
-        for(const string &other : others){
-            payment[other]-=splitAmount;
-        }
-    }
-     void display(){
-            cout<<" Everyone needs to pay the amount as following:"<<endl;
-            for(auto f= payment.begin(); f!=payment.end() ; f++){
-                string friendpp= f->first;
-                double balance= f->second;
-                if(balance>0){
-                    cout<<friendpp<<" =  need to collect rupees: "<<balance<<endl;
-                }
-                else if(balance<0){
-                    cout<<friendpp<<"  =  need to pay rupees: "<<-balance<<endl;
-                }
-                else{
-                    cout<<friendpp<<" = no balance"<<endl;
-                }
-            }
-     }
-};
+}
+
+// Bills are separate unless the user answers y.
+bool askToAdd(const Bill &b, Bill::Type type){
+    if(!b.canAddTo(type)) return false;
+    char answer;
+    cout<<"Add this to the previous bill? (y/n)"<<endl;
+    cin>>answer;
+    return answer=='y' || answer=='Y';
+}
+
 int main(){
     Bill b1;
     string payer;
@@ -75,9 +64,10 @@ int main(){
                     cin.ignore();
                     payees.push_back(friends);
                 }
+                b1.startBill(Bill::PAY_FOR_ALL, askToAdd(b1, Bill::PAY_FOR_ALL));
                 b1.calculate(payer, payees, amount);
                 
-                b1.display();
+                display(b1);
                 break;
             case 2:
                 cout<<"In this case payer will pay the amount of one friend(payee)"<<endl;
@@ -99,8 +89,9 @@ int main(){
                     cin.ignore();
                     others.push_back(friends);
                 }
+                b1.startBill(Bill::PAY_FOR_ONE, askToAdd(b1, Bill::PAY_FOR_ONE));
                 b1.coverOneFriend(payer, payee, others, amount);
-                b1.display();
+                display(b1);
                 break;
             case 3:
                 cout<<" Exit "<<endl;
