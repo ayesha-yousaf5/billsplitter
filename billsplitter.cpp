@@ -7,18 +7,20 @@ using namespace std;
 class Bill{
     public:
      unordered_map<string, double>payment;
-    void calculate(int &n , string &payer , string &payee, double &amount){
-        
-        double splitAmount;
-        splitAmount= amount/(n-1);
-        payment[payer]-=amount;
-        payment[payee]+=splitAmount;
-    }
     // One payer covers the whole bill, split equally between all payees.
     void calculate(const string &payer, const vector<string> &payees, double amount){
         payment[payer]-=amount;
         for(const string &payee : payees){
             payment[payee]+=amount/payees.size();
+        }
+    }
+    // Everyone pays an equal share, but the payer also pays the payee's share.
+    void coverOneFriend(const string &payer, const string &payee, const vector<string> &others, double amount){
+        double splitAmount= amount/(others.size()+2);
+        payment[payer]-=2*splitAmount;
+        payment[payee]+=0;
+        for(const string &other : others){
+            payment[other]-=splitAmount;
         }
     }
      void display(){
@@ -45,6 +47,7 @@ int main(){
     double amount;
     string friends;
     vector<string> payees;
+    vector<string> others;
     int n;
     int choose;
     do{
@@ -89,13 +92,14 @@ int main(){
                 cout<<"Enter name of payee : "<<endl;
                 cin>>payee;
                 cin.ignore();
+                others.clear();
                 for(int i =0 ; i<n-2 ; i++){
                     cout<<"Enter name of other friends : "<<endl;
                     cin>>friends;
-                    cin.ignore();}
-                    b1.calculate(n ,payer , friends, amount);
-                
-                b1.calculate(n ,payer , payee, amount);
+                    cin.ignore();
+                    others.push_back(friends);
+                }
+                b1.coverOneFriend(payer, payee, others, amount);
                 b1.display();
                 break;
             case 3:
