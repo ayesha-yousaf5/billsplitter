@@ -1,6 +1,7 @@
 #include<iostream>
 #include<unordered_map>
 #include<string>
+#include<vector>
 #include<stdlib.h>
 using namespace std;
 class Bill{
@@ -12,6 +13,13 @@ class Bill{
         splitAmount= amount/(n-1);
         payment[payer]-=amount;
         payment[payee]+=splitAmount;
+    }
+    // One payer covers the whole bill, split equally between all payees.
+    void calculate(const string &payer, const vector<string> &payees, double amount){
+        payment[payer]-=amount;
+        for(const string &payee : payees){
+            payment[payee]+=amount/payees.size();
+        }
     }
      void display(){
             cout<<" Everyone needs to pay the amount as following:"<<endl;
@@ -36,6 +44,7 @@ int main(){
     string payee;
     double amount;
     string friends;
+    vector<string> payees;
     int n;
     int choose;
     do{
@@ -56,11 +65,14 @@ int main(){
                 cout<<"Enter name of payer : "<<endl;
                 cin>>payer;
                 cin.ignore();
+                payees.clear();
                 for(int i =0 ; i<n-1 ; i++){
                     cout<<"Enter name of other friends: (payee)"<<endl;
                     cin>>friends;
-                    cin.ignore();}
-                    b1.calculate(n ,payer , friends, amount);
+                    cin.ignore();
+                    payees.push_back(friends);
+                }
+                b1.calculate(payer, payees, amount);
                 
                 b1.display();
                 break;
